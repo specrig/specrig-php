@@ -56,7 +56,7 @@ final class FlowsTest extends TestCase
 
     public function testTheRecordSaysFirstThatItIsSpecrigs(): void
     {
-        $this->assertSame(['specrig: flows/1', 'service: shop'], array_slice(explode("\n", Flows::encode(Flows::build('shop', []))), 2, 2));
+        $this->assertSame(['specrig: flows/2', 'service: shop'], array_slice(explode("\n", Flows::encode(Flows::build('shop', []))), 2, 2));
     }
 
     public function testCasesThatSentTheSameShareABranchAndARefusalIsABranchOfItsOwn(): void
