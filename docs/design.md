@@ -189,7 +189,7 @@ its Redis up and loses it after.
 
 **Refusals in the database, not in the driver.** A table's writes are refused by
 triggers in the database itself, so they hold for every connection — the case's own,
-the service's, a worker's — whatever client library it uses. They are gorib's
+the service's, a worker's — whatever client library it uses. They are ribora's
 `sqltest` ported: on Postgres a schema of their own, on MySQL and SQLite `specrig_`
 triggers and a `specrig_refusal` quota table, outside what discovery and the baseline
 read, dropped by `heal` and by the reset before every case. A MySQL trigger's name is
