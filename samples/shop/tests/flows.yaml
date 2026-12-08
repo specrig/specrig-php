@@ -31,7 +31,8 @@ inputs:
           - "placing.feature: A payment report the shop cannot read is dropped"
   - message: http GET /api/orders/{id}
     branches:
-      - cases:
+      - answered: HTTP 200
+        cases:
           - "placing.feature: A paid order has nothing left to pay"
       - refused: HTTP 404 order_not_found
         cases:
@@ -41,6 +42,7 @@ inputs:
           - "orders.feature: The customer is told to come back while the shop's database is down"
       - sends:
           - http GET /invoices/{orderId}
+        answered: HTTP 200
         cases:
           - "orders.feature: The customer sees what is left to pay"
       - sends:
@@ -62,6 +64,7 @@ inputs:
           event orders.placed:
             - amount
             - order
+        answered: HTTP 201
         cases:
           - "placing.feature: A placed order is announced and invoiced by the worker"
 outputs:
