@@ -35,7 +35,7 @@ final class FormatTest extends TestCase
             }
         }
         $runs = array_map(fn (object $run) => new Run($run->case, array_map(fn (object $r) => new Record(
-            $r->seq, $r->dir, $r->kind, $r->name, $r->step ?? '', $r->request ?? null, $r->error ?? null,
+            $r->seq, $r->dir, $r->kind, $r->name, $r->step ?? '', $r->request ?? null, $r->error ?? null, $r->answered ?? null,
         ), $run->records)), $trace);
         $actual = Flows::encode(Flows::build($name, $runs));
 
