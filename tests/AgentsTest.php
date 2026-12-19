@@ -93,7 +93,7 @@ final class AgentsTest extends TestCase
     {
         $rows = Agents::modeRows();
 
-        $this->assertStringContainsString('| spec | `tests/features/**/*.feature` |', $rows);
+        $this->assertStringContainsString('| spec | `tests/features/**/*.feature`, and the models of the features in `tests/cells/` |', $rows);
         $this->assertSame(count(Modes::all()) - 1, substr_count($rows, "\n"));
     }
 

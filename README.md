@@ -625,10 +625,10 @@ human who reviews it all at once.
 
 | mode | may be edited |
 |---|---|
-| spec | `tests/features/**/*.feature` |
+| spec | `tests/features/**/*.feature`, and the models of the features in `tests/cells/` |
 | redgreen | the steps and production code — anything but the cases and the platform's files |
 | platform | the platform's files, and production code for a seam |
-| auto | `tests/features/**/*.feature`, the steps and production code — anything but the platform's files |
+| auto | `tests/features/**/*.feature`, the models of the features in `tests/cells/`, the steps and production code — anything but the platform's files |
 
 The platform's files are `tests/internal/`, `tests/behat.php`, `specrig.yaml`,
 `AGENTS.md` and `CLAUDE.md`; `specrig.md`, `specrig/`, `tests/surface.yaml` and
@@ -677,6 +677,38 @@ refuses an edit the mode does not allow before it happens. It runs on the
 machine Claude Code runs on, so it needs PHP there and the service's `vendor/`
 installed by it; without them the edits are let through, and the plugin says so
 once.
+
+### The model of a feature
+
+Before the cases, spec mode writes the model of the feature to `tests/cells/`,
+one file a feature, committed with the cases: what the feature touches, and an
+answer to each of its cells — a case, another cell, a fact, out of scope, or a
+question for the owner. `specrig-cells`, released with
+[specrig-go](https://github.com/specrig/specrig-go/releases) for macOS, Linux and
+Windows with `checksums.txt`, adds the cells of what the feature touches from
+`tests/surface.yaml` and fails while a cell has no answer, a case it names does not
+exist or a question is open; with no file named it checks every model of the
+service, as the protocol's
+[cells.md](https://github.com/specrig/protocol/blob/main/cells.md) says:
+
+```bash
+curl -fsSLO https://github.com/specrig/specrig-go/releases/latest/download/specrig-cells-linux-amd64
+```
+
+```bash
+curl -fsSLO https://github.com/specrig/specrig-go/releases/latest/download/checksums.txt
+```
+
+```bash
+shasum -a 256 --check --ignore-missing checksums.txt
+```
+
+Made executable and put on the `PATH` as `specrig-cells`, it runs from the
+service's directory:
+
+```bash
+specrig-cells .
+```
 
 ## Limits
 
