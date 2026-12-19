@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Specrig\Tests;
 
+use Composer\InstalledVersions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Specrig\Tool\Agents;
 use Specrig\Tool\Cli;
 use Specrig\Tool\Init;
+use Specrig\Tool\Service;
+use Specrig\Tool\Templates;
 
 final class InitTest extends TestCase
 {
@@ -60,6 +63,11 @@ final class InitTest extends TestCase
 
     private const REFERENCE ="Read @specrig.md before the first edit: Rule #11, and how this service's suite runs.";
 
+    private static function writes(string $sign): string
+    {
+        return "{$sign} specrig.md\n{$sign} specrig/spec.md\n{$sign} specrig/redgreen.md\n{$sign} specrig/audit.md";
+    }
+
     public function testInitWritesAnAgentsMdOfTheServicesOwnThatBringsSpecrigMdIn(): void
     {
         $dir = $this->copy('laravel');
@@ -70,7 +78,7 @@ final class InitTest extends TestCase
         $this->assertStringStartsWith("# AGENTS.md\n\nInstructions for AI coding agents working in gateway.\n\n" . self::REFERENCE . "\n", $stub);
         $this->assertStringContainsString("\n## This service\n", $stub);
         $this->assertSame('ok', Agents::verdict($stub));
-        $this->assertStringContainsString("+ AGENTS.md\n+ specrig.md", $out);
+        $this->assertStringContainsString("+ AGENTS.md\n" . self::writes('+') . "\n+ CLAUDE.md → AGENTS.md", $out);
     }
 
     public function testInitAddsTheLineThatBringsSpecrigMdInToTheEndOfAnAgentsMdThatLacksIt(): void
@@ -92,7 +100,7 @@ final class InitTest extends TestCase
         [, $out] = Init::run([$dir, '--backend', 'crm=CRM_URL'], '/');
 
         $this->assertStringContainsString("it still carries Rule #11, which specrig.md holds now: keep the service's own sections in it and delete the rest", $out);
-        $this->assertSame([1, "= specrig.md\nError: AGENTS.md still carries Rule #11, which specrig.md holds now: keep the service's own sections in it and delete the rest"], Cli::agents([$dir], '/'));
+        $this->assertSame([1, self::writes('=') . "\nError: AGENTS.md still carries Rule #11, which specrig.md holds now: keep the service's own sections in it and delete the rest"], Cli::agents([$dir], '/'));
     }
 
     public function testSpecrigMdHoldsNothingInitWasToldSoAgentsWritesItAsInitDid(): void
@@ -102,12 +110,36 @@ final class InitTest extends TestCase
         Init::run([$dir, '--backend', 'crm=CRM_URL', '--contract', 'crm=../docs/crm.yaml', '--service', 'gateway'], '/');
 
         $written = (string) file_get_contents("{$dir}/specrig.md");
-        $this->assertStringNotContainsString('crm', $written);
-        $this->assertStringNotContainsString('gateway', $written);
-        $this->assertStringNotContainsString('`make ', $written);
         $this->assertStringStartsWith("# specrig.md\n\n", $written);
-        $this->assertSame([0, '= specrig.md'], Cli::agents([$dir], '/'));
+        foreach (['specrig.md', 'specrig/spec.md', 'specrig/redgreen.md', 'specrig/audit.md'] as $file) {
+            $text = (string) file_get_contents("{$dir}/{$file}");
+            $this->assertStringNotContainsString('crm', $text, $file);
+            $this->assertStringNotContainsString('gateway', $text, $file);
+            $this->assertStringNotContainsString('`make ', $text, $file);
+            $this->assertStringNotContainsString("\n\n\n", $text, $file);
+        }
+        $this->assertSame([0, self::writes('=')], Cli::agents([$dir], '/'));
         $this->assertSame($written, file_get_contents("{$dir}/specrig.md"));
+    }
+
+    public function testAgentsWritesEachStepWholeBesideSpecrigMd(): void
+    {
+        $dir = $this->copy('laravel');
+        file_put_contents("{$dir}/AGENTS.md", self::REFERENCE . "\n");
+
+        $this->assertSame([0, self::writes('+')], Cli::agents([$dir], '/'));
+
+        $slots = Templates::slots((new Service($dir))->areas(), (string) InstalledVersions::getPrettyVersion('specrig/specrig'));
+        foreach (Agents::STEPS as $part) {
+            $this->assertSame(Agents::step($part, $slots), file_get_contents("{$dir}/specrig/{$part}.md"), $part);
+        }
+        $this->assertStringContainsString('`.feature` files in `tests/features/`, run by Behat', (string) file_get_contents("{$dir}/specrig/spec.md"));
+        $this->assertStringContainsString("**Bind at the service's edge, as its callers do.**", (string) file_get_contents("{$dir}/specrig/redgreen.md"));
+        $this->assertStringNotContainsString("**Bind at the service's edge, as its callers do.**", (string) file_get_contents("{$dir}/specrig.md"));
+
+        file_put_contents("{$dir}/specrig/spec.md", "edited\n");
+        $this->assertSame([0, "= specrig.md\n~ specrig/spec.md\n= specrig/redgreen.md\n= specrig/audit.md"], Cli::agents([$dir], '/'));
+        $this->assertSame(Agents::step('spec', $slots), file_get_contents("{$dir}/specrig/spec.md"));
     }
 
     public function testAgentsFailsWhileAgentsMdDoesNotBringSpecrigMdInAndWritesSpecrigMdAllTheSame(): void
@@ -118,7 +150,7 @@ final class InitTest extends TestCase
         [$code, $out] = Cli::agents([$dir], '/');
 
         $this->assertSame(1, $code);
-        $this->assertStringStartsWith("+ specrig.md\nError: AGENTS.md does not bring specrig.md in: add the line\n\n" . self::REFERENCE . "\n\n", $out);
+        $this->assertStringStartsWith(self::writes('+') . "\nError: AGENTS.md does not bring specrig.md in: add the line\n\n" . self::REFERENCE . "\n\n", $out);
         $this->assertFileExists("{$dir}/specrig.md");
     }
 
@@ -133,6 +165,7 @@ final class InitTest extends TestCase
             $this->assertStringStartsWith('there is no AGENTS.md here', $e->getMessage());
         }
         $this->assertFileDoesNotExist("{$dir}/specrig.md");
+        $this->assertDirectoryDoesNotExist("{$dir}/specrig");
     }
 
     public function testInitWritesNoFileThatExists(): void

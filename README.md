@@ -11,9 +11,9 @@ API over Postgres with queued jobs and a RabbitMQ consumer, and `reminders`, a
 Symfony service over Postgres and Redis with Messenger, a schedule, a command and
 a RabbitMQ consumer. [docs/design.md](docs/design.md) has what each part is built
 from and why; what every specrig stack agrees on — the records, the modes, the
-text of `specrig.md` — is the
+text of `specrig.md` and `specrig/` — is the
 [specrig protocol](https://github.com/specrig/protocol), whose modes and
-`specrig.md` parts are copied into
+`specrig.md` and `specrig/` parts are copied into
 [packages/specrig/protocol/](packages/specrig/protocol).
 
 - **The service runs as it ships.** A case boots the application its own
@@ -47,7 +47,8 @@ text of `specrig.md` — is the
   with no Go needed.
 - **A protocol for the people and agents who write the cases.** `init` writes
   `specrig.md`, which holds an agent to the order: cases, approval, then code, and
-  one line in the service's `AGENTS.md` brings it in; `specrig agents` rewrites it.
+  each step's own text under `specrig/`; one line in the service's `AGENTS.md`
+  brings `specrig.md` in, and `specrig agents` rewrites them.
 
 ## Ways in and out
 
@@ -114,8 +115,8 @@ the harness answers empty.
 | `--failure <name>=<schema>` | the schema of a 5xx it may answer on any route |
 | `--service <name>` | the service's name in its records; the package's name by default |
 
-`init` writes no file that exists, save `specrig.md` and the line an `AGENTS.md`
-lacks. It writes:
+`init` writes no file that exists, save `specrig.md`, those under `specrig/` and
+the line an `AGENTS.md` lacks. It writes:
 
 | file | who changes it |
 |---|---|
@@ -126,7 +127,7 @@ lacks. It writes:
 | `tests/steps/` | the steps |
 | `specrig.yaml`, naming the tool the plugin asks | whoever owns the platform: an area, a client's neighbour |
 | `AGENTS.md`, and `CLAUDE.md` linked to it; to an `AGENTS.md` there already, the line that brings `specrig.md` in | whoever owns the platform: what the service is for |
-| `specrig.md` | nobody: `specrig agents` rewrites it |
+| `specrig.md`, and `specrig/spec.md`, `specrig/redgreen.md` and `specrig/audit.md` beside it | nobody: `specrig agents` rewrites them |
 
 and `tests/surface.yaml` and `tests/checks.yaml`, and adds `behat/behat`,
 `webmozart/assert` and the harness to `require-dev` — `composer update` with
@@ -150,10 +151,11 @@ php vendor/bin/behat -c tests/behat.php
 ```
 
 The first rewrites `tests/surface.yaml` and `tests/checks.yaml` from the code, the
-second `specrig.md` from `specrig.yaml`, and the third runs the suite and writes
-`tests/flows.yaml`. How and where they run — a `Makefile`, Composer scripts, CI —
-is the project's. The `agents` command fails while `AGENTS.md` does not bring
-`specrig.md` in, or still carries Rule #11 from before there was one.
+second `specrig.md` and `specrig/` from `specrig.yaml`, and the third runs the
+suite and writes `tests/flows.yaml`. How and where they run — a `Makefile`,
+Composer scripts, CI — is the project's. The `agents` command fails while
+`AGENTS.md` does not bring `specrig.md` in, or still carries Rule #11 from before
+there was one.
 
 They run on the PHP and Composer the service is developed with, so an IDE runs and
 debugs the same suite. That PHP needs what the service needs, and `pdo_pgsql` for
@@ -613,10 +615,11 @@ are written by hand: they survive a rewrite, and one whose step is gone moves to
 
 The `specrig.md` that `init` writes holds the people and agents who write the cases
 to three steps, with a stop after each: the cases, then approval by a human, then
-the code, changed until every case that was red for its own reason is green.
-Every edit is made in a mode only the human switches — spec, redgreen or
-platform, and redgreen until one is switched — and an edit the mode does not allow
-is a stop. Auto mode, which the
+the code, changed until every case that was red for its own reason is green; each
+step's own text is in `specrig/`, read when its mode is switched on. Every edit
+is made in a mode only the human switches — spec, redgreen or platform, and
+redgreen until one is switched — and an edit the mode does not allow is a stop.
+Auto mode, which the
 human switches on too and nothing offers, runs the whole cycle without a stop for a
 human who reviews it all at once.
 
@@ -628,7 +631,7 @@ human who reviews it all at once.
 | auto | `tests/features/**/*.feature`, the steps and production code — anything but the platform's files |
 
 The platform's files are `tests/internal/`, `tests/behat.php`, `specrig.yaml`,
-`AGENTS.md` and `CLAUDE.md`; `specrig.md`, `tests/surface.yaml` and
+`AGENTS.md` and `CLAUDE.md`; `specrig.md`, `specrig/`, `tests/surface.yaml` and
 `tests/checks.yaml` are generated and open in no mode. The cases are in
 `tests/features/`, not `tests/feature/`: on a case-insensitive filesystem that is
 Laravel's `tests/Feature/`, and its PHPUnit tests would be cases. An **area** is a
@@ -710,8 +713,8 @@ make generate
 make test
 ```
 
-The first rewrites the two samples' `tests/surface.yaml`, `tests/checks.yaml` and
-`specrig.md` through the tool. The second installs every package with the local Composer and
+The first rewrites the two samples' `tests/surface.yaml`, `tests/checks.yaml`,
+`specrig.md` and `specrig/` through the tool. The second installs every package with the local Composer and
 runs the tests with the local PHP, 8.4 or later: the core's own in `tests/` — the
 records, the contract check, the stand-ins, the proxy, the Postgres, MySQL, SQLite and Redis resources, the protocol's record and
 agents fixtures, `rules`, `surface` and `init` over the apps in `tests/fixtures/laravel` and

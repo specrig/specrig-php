@@ -56,7 +56,7 @@ final class RulesTest extends TestCase
         $this->assertSame('`tests/features/**/*.feature`', array_column($rules['modes'], 'allows', 'name')['spec']);
         $this->assertSame([
             ['name' => 'humans', 'patterns' => ['CONTRIBUTING.md']],
-            ['name' => 'generated', 'patterns' => ['specrig.md', 'tests/surface.yaml', 'tests/checks.yaml']],
+            ['name' => 'generated', 'patterns' => ['specrig.md', 'specrig/', 'tests/surface.yaml', 'tests/checks.yaml']],
             ['name' => 'platform', 'patterns' => ['tests/internal/', 'tests/behat.php', 'specrig.yaml', 'AGENTS.md', 'CLAUDE.md']],
             ['name' => 'cases', 'patterns' => ['tests/features/**/*.feature']],
             ['name' => 'tests', 'patterns' => ['tests/']],

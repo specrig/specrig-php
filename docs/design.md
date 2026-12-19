@@ -97,9 +97,9 @@ through constants, interpolation, concatenation, `sprintf` and the callers of th
 method that builds it, with as much type inference as the declarations give.
 
 **The protocol is copied, not reimplemented.** `modes.yaml` and the parts of
-`specrig.md` come from the protocol, and its agents fixtures run in `AgentsTest`;
-`make protocol` refreshes them. The guard fixtures are the plugin's: this stack
-prints its rules, and the plugin checks against them.
+`specrig.md` and `specrig/` come from the protocol, and its agents fixtures run in
+`AgentsTest`; `make protocol` refreshes them. The guard fixtures are the plugin's:
+this stack prints its rules, and the plugin checks against them.
 
 **The suite runs on the developer's PHP.** The suite is `vendor/bin/behat`, as
 every specrig stack runs its native tool: a PHP developer has PHP and Composer,

@@ -29,7 +29,7 @@ final class AgentsTest extends TestCase
 
     public function testEveryPartRendersWithEverySlotFilled(): void
     {
-        foreach (['header', 'contributing', 'short', 'rule11', 'reference'] as $part) {
+        foreach (['header', 'contributing', 'short', 'rule11', 'spec', 'redgreen', 'audit', 'reference'] as $part) {
             $text = Agents::render($part, self::filled());
             $this->assertStringNotContainsString('{{', $text, $part);
             $this->assertStringNotContainsString("\n\n\n", $text, $part);
@@ -41,8 +41,8 @@ final class AgentsTest extends TestCase
         $slots = self::filled();
         unset($slots['binding']);
 
-        $this->expectExceptionMessage('rule11 leaves binding unfilled');
-        Agents::render('rule11', $slots);
+        $this->expectExceptionMessage('redgreen leaves binding unfilled');
+        Agents::render('redgreen', $slots);
     }
 
     public function testASlotNoPartHasIsNamed(): void
@@ -54,9 +54,21 @@ final class AgentsTest extends TestCase
     public function testAnEmptySlotAloneOnItsLineTakesTheLine(): void
     {
         $this->assertStringContainsString(
-            "contradictory | a test where the defect is, then the fix. None of the cycle below |\n| a **spike**",
+            "contradictory | a test where the defect is, then the fix. None of the cycle |\n| a **spike**",
             Agents::render('rule11', self::filled()),
         );
+    }
+
+    public function testEachStepIsItsPartWhole(): void
+    {
+        foreach (Agents::STEPS as $part) {
+            $text = Agents::step($part, self::filled());
+
+            $this->assertSame(rtrim(Agents::render($part, self::filled()), "\n") . "\n", $text, $part);
+            $this->assertStringStartsWith('## ', $text, $part);
+        }
+        $this->expectExceptionMessage('no step "rule11"');
+        Agents::step('rule11', self::filled());
     }
 
     /** @return iterable<string, array{string}> */
