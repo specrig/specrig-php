@@ -22,7 +22,7 @@ final class AgentsTest extends TestCase
             'boundary' => "What the harness stands in for is the platform's.", 'spec-paths' => '`tests/features/`',
             'platform-paths' => '`tests/internal/`', 'tasks' => '', 'modes' => Agents::modeRows(),
             'platform-files' => '`tests/internal/`', 'generated' => '', 'tool' => 'specrig', 'config' => '`specrig.yaml`',
-            'areas' => '| flows | `tests/flows.yaml` | spec, redgreen, platform | — |',
+            'areas' => '| composer | `composer.json` | platform | redgreen |',
             'cases' => '`.feature` files in `tests/features/`', 'contracts' => '', 'describes' => '', 'binding' => 'Bind at the edge.',
         ];
     }

@@ -6,9 +6,6 @@ namespace Specrig\Tests;
 
 use PHPUnit\Framework\TestCase;
 use Specrig\Flows;
-use Specrig\Flows\Branch;
-use Specrig\Flows\Doc;
-use Specrig\Flows\Input;
 use Specrig\Json;
 use Specrig\Record;
 use Specrig\Run;
@@ -25,38 +22,9 @@ final class FlowsTest extends TestCase
         return new Record($seq, 'out', 'http', $name, $step, $body === null ? null : Json::decode($body));
     }
 
-    /** @param list<Input> $inputs */
-    private static function doc(array $inputs): Doc
-    {
-        $doc = new Doc('shop');
-        $doc->inputs = $inputs;
-        return $doc;
-    }
-
-    private static function input(string $message, ?string $description = null): Input
-    {
-        $input = new Input($message);
-        $input->description = $description;
-        $branch = new Branch();
-        $branch->cases = ['shop.feature: The visitor sees the shop'];
-        $input->branches = [$branch];
-        return $input;
-    }
-
-    public function testADescriptionWhoseInputIsGoneIsOrphanedAndComesBackWithItsInput(): void
-    {
-        $gone = Flows::reconcile(self::doc([self::input('http GET /shop', 'Витрина')]), self::doc([]));
-        $this->assertCount(1, $gone->orphaned);
-        $this->assertSame(['http GET /shop', 'Витрина'], [$gone->orphaned[0]->anchor, $gone->orphaned[0]->description]);
-
-        $back = Flows::reconcile($gone, self::doc([self::input('http GET /shop')]));
-        $this->assertSame('Витрина', $back->inputs[0]->description);
-        $this->assertNull($back->orphaned);
-    }
-
     public function testTheRecordSaysFirstThatItIsSpecrigs(): void
     {
-        $this->assertSame(['specrig: flows/2', 'service: shop'], array_slice(explode("\n", Flows::encode(Flows::build('shop', []))), 2, 2));
+        $this->assertSame(['specrig: flows/2', 'service: shop'], array_slice(explode("\n", Flows::encode(Flows::build('shop', []))), 1, 2));
     }
 
     public function testCasesThatSentTheSameShareABranchAndARefusalIsABranchOfItsOwn(): void
@@ -113,23 +81,5 @@ final class FlowsTest extends TestCase
         $this->assertSame('http GET /orders/{id}', $doc->inputs[0]->message);
         $this->assertSame(['http GET /y'], $doc->inputs[0]->branches[0]->sends);
         $this->assertSame(['http GET /x', 'http GET /y'], array_map(fn ($o) => $o->message, $doc->outputs));
-    }
-
-    public function testARecordReadsBackAsItWasWritten(): void
-    {
-        $doc = Flows::build('shop', [
-            new Run('orders.feature: one', [self::in(1, 'GET /orders/{id}', '{"page": ["2"]}'), self::out(2, 'POST /reminders', '{"order": 7}')]),
-        ]);
-        $doc->inputs[0]->description = "Заказ: что осталось оплатить\n\nВторой абзац";
-        $doc->inputs[0]->branches[0]->description = 'true';
-        $file = tempnam(sys_get_temp_dir(), 'flows');
-
-        file_put_contents($file, Flows::encode($doc));
-        $read = Flows::read($file);
-
-        $this->assertSame(Flows::encode($doc), Flows::encode($read));
-        $this->assertSame("Заказ: что осталось оплатить\n\nВторой абзац", $read->inputs[0]->description);
-        $this->assertSame('true', $read->inputs[0]->branches[0]->description);
-        $this->assertSame(['order'], $read->inputs[0]->branches[0]->sent['http POST /reminders']);
     }
 }

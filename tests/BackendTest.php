@@ -263,6 +263,26 @@ final class BackendTest extends TestCase
         $this->assertSame(['out', 'http', 'GET /items/{id}'], [$sent->dir, $sent->kind, $sent->name]);
     }
 
+    public function testARequestIsTracedWithWhatItWasAnswered(): void
+    {
+        $this->shop->reply('GET', '/items/1', 200, ['id' => '1']);
+        $this->shop->reply('GET', '/items/2', 404, ['type' => 'item_not_found']);
+        $this->shop->timeOut('GET', '/items/3');
+
+        $this->get('https://shop.test/items/1');
+        $this->get('https://shop.test/items/2');
+        try {
+            $this->get('https://shop.test/items/3');
+            $this->fail('the request was answered');
+        } catch (Unreachable) {
+        }
+
+        $this->assertSame(
+            [['HTTP 200', null], [null, 'HTTP 404 item_not_found'], [null, 'no answer']],
+            array_map(fn ($r) => [$r->answered, $r->error], $this->trace->records()),
+        );
+    }
+
     public function testARequestToAnOriginNoStandInTakesFailsAndIsKept(): void
     {
         try {

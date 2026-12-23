@@ -56,7 +56,7 @@ final class RulesTest extends TestCase
         $this->assertSame('`tests/features/**/*.feature`, and the models of the features in `tests/cells/`', array_column($rules['modes'], 'allows', 'name')['spec']);
         $this->assertSame([
             ['name' => 'humans', 'patterns' => ['CONTRIBUTING.md']],
-            ['name' => 'generated', 'patterns' => ['specrig.md', 'specrig/', 'tests/surface.yaml', 'tests/checks.yaml']],
+            ['name' => 'generated', 'patterns' => ['specrig.md', 'specrig/', 'tests/rules.md', 'tests/surface.yaml', 'tests/checks.yaml', 'tests/flows.yaml']],
             ['name' => 'platform', 'patterns' => ['tests/internal/', 'tests/behat.php', 'specrig.yaml', 'AGENTS.md', 'CLAUDE.md']],
             ['name' => 'cases', 'patterns' => ['tests/cells/', 'tests/features/**/*.feature']],
             ['name' => 'tests', 'patterns' => ['tests/']],
@@ -64,7 +64,6 @@ final class RulesTest extends TestCase
         ], $rules['classes']);
         $this->assertSame([
             ['name' => 'composer', 'paths' => ['composer.json', 'composer.lock'], 'modes' => ['platform'], 'grant' => ['redgreen']],
-            ['name' => 'flows', 'paths' => ['tests/flows.yaml'], 'modes' => ['spec', 'redgreen', 'platform']],
             ['name' => 'steps', 'paths' => ['tests/steps/'], 'grant' => ['platform']],
             ['name' => 'gen', 'paths' => ['app/Gen/'], 'modes' => []],
         ], $rules['areas']);
@@ -75,7 +74,7 @@ final class RulesTest extends TestCase
         $printed = json_decode(Cli::rulesOf($this->service("agents:\n  areas:\n    gen:\n      paths: [app/Gen/]\n      modes: []\n")), true);
 
         $this->assertSame([], end($printed['areas'])['modes']);
-        $this->assertArrayNotHasKey('modes', $printed['areas'][2]);
+        $this->assertArrayNotHasKey('modes', $printed['areas'][1]);
     }
 
     public function testAnAreaNamingAModeTheTableDoesNotHaveIsRefusedByItsName(): void
